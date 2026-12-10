@@ -272,9 +272,9 @@ M.setup = function()
   -- <leader>gs, but fed by `jj diff --summary` so it works in jj
   -- workspaces (including pure ones where git_status fails).
   --
-  -- Per-workspace session state: the search filter is restored on reopen,
-  -- and the diff source (extra `jj diff` args, e.g. "--from main") sticks
-  -- until changed via <C-e> in the picker or :JjStatus <args>.
+  -- Per-workspace session state: the diff source (extra `jj diff` args,
+  -- e.g. "--from main") sticks until changed via <C-e> in the picker or
+  -- :JjStatus <args>.
   local js_session = {}
 
   local function jj_status_open(args_override)
@@ -371,7 +371,6 @@ M.setup = function()
       on_complete = gs_preselect(gs_buf_rel(root)),
       prompt_title = 'jj status — ' .. vim.fn.fnamemodify(root, ':t')
         .. (state.args and (' [' .. state.args .. ']') or ''),
-      default_text = state.filter,
       finder = finders.new_table({
         results = entries,
         entry_maker = function(e)
@@ -400,14 +399,6 @@ M.setup = function()
         end,
       }),
       attach_mappings = function(prompt_bufnr, map)
-        -- Keep the last-typed filter so the next open restores it.
-        vim.api.nvim_create_autocmd({ 'TextChangedI', 'TextChanged' }, {
-          buffer = prompt_bufnr,
-          callback = function()
-            state.filter = action_state.get_current_line()
-          end,
-        })
-
         actions.select_default:replace(function()
           local entry = action_state.get_selected_entry()
           actions.close(prompt_bufnr)
